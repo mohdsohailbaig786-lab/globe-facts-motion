@@ -1,0 +1,213 @@
+{
+  "video": {
+    "index": 0,
+    "codec_name": "h264",
+    "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+    "profile": "High",
+    "codec_type": "video",
+    "codec_tag_string": "avc1",
+    "codec_tag": "0x31637661",
+    "width": 1080,
+    "height": 1920,
+    "coded_width": 1080,
+    "coded_height": 1920,
+    "has_b_frames": 2,
+    "sample_aspect_ratio": "1:1",
+    "display_aspect_ratio": "9:16",
+    "pix_fmt": "yuvj420p",
+    "level": 40,
+    "color_range": "pc",
+    "color_space": "bt470bg",
+    "chroma_location": "left",
+    "field_order": "progressive",
+    "refs": 1,
+    "is_avc": "true",
+    "nal_length_size": "4",
+    "id": "0x1",
+    "r_frame_rate": "30/1",
+    "avg_frame_rate": "30/1",
+    "time_base": "1/15360",
+    "start_pts": 0,
+    "start_time": "0.000000",
+    "duration_ts": 261120,
+    "duration": "17.000000",
+    "bit_rate": "1077163",
+    "bits_per_raw_sample": "8",
+    "nb_frames": "510",
+    "extradata_size": 51,
+    "disposition": {
+      "default": 1,
+      "dub": 0,
+      "original": 0,
+      "comment": 0,
+      "lyrics": 0,
+      "karaoke": 0,
+      "forced": 0,
+      "hearing_impaired": 0,
+      "visual_impaired": 0,
+      "clean_effects": 0,
+      "attached_pic": 0,
+      "timed_thumbnails": 0,
+      "non_diegetic": 0,
+      "captions": 0,
+      "descriptions": 0,
+      "metadata": 0,
+      "dependent": 0,
+      "still_image": 0,
+      "multilayer": 0
+    },
+    "tags": {
+      "language": "und",
+      "handler_name": "VideoHandler",
+      "vendor_id": "[0][0][0][0]",
+      "encoder": "Lavc62.11.100 libx264"
+    },
+    "side_data_list": [
+      {
+        "side_data_type": "ICC Profile"
+      }
+    ]
+  },
+  "duration": "17.000000",
+  "bytes": "2296440",
+  "lumaMin": 14.0584,
+  "lumaMax": 36.564,
+  "states": [
+    {
+      "frame": 0,
+      "time": 0,
+      "fact": 0,
+      "value": "counting",
+      "arcs": 0,
+      "end": false
+    },
+    {
+      "frame": 30,
+      "time": 1,
+      "fact": 0,
+      "value": "counting",
+      "arcs": 0,
+      "end": false
+    },
+    {
+      "frame": 60,
+      "time": 2,
+      "fact": 0,
+      "value": "8.2 billion",
+      "arcs": 1,
+      "end": false
+    },
+    {
+      "frame": 90,
+      "time": 3,
+      "fact": 0,
+      "value": "8.2 billion",
+      "arcs": 2,
+      "end": false
+    },
+    {
+      "frame": 120,
+      "time": 4,
+      "fact": 1,
+      "value": "counting",
+      "arcs": 2,
+      "end": false
+    },
+    {
+      "frame": 150,
+      "time": 5,
+      "fact": 1,
+      "value": "5",
+      "arcs": 3,
+      "end": false
+    },
+    {
+      "frame": 180,
+      "time": 6,
+      "fact": 1,
+      "value": "5",
+      "arcs": 4,
+      "end": false
+    },
+    {
+      "frame": 210,
+      "time": 7,
+      "fact": 2,
+      "value": "counting",
+      "arcs": 4,
+      "end": false
+    },
+    {
+      "frame": 240,
+      "time": 8,
+      "fact": 2,
+      "value": "7",
+      "arcs": 5,
+      "end": false
+    },
+    {
+      "frame": 270,
+      "time": 9,
+      "fact": 3,
+      "value": "counting",
+      "arcs": 5,
+      "end": false
+    },
+    {
+      "frame": 300,
+      "time": 10,
+      "fact": 3,
+      "value": "8,849 m",
+      "arcs": 5,
+      "end": false
+    },
+    {
+      "frame": 330,
+      "time": 11,
+      "fact": 3,
+      "value": "8,849 m",
+      "arcs": 5,
+      "end": false
+    },
+    {
+      "frame": 360,
+      "time": 12,
+      "fact": 4,
+      "value": "counting",
+      "arcs": 5,
+      "end": false
+    },
+    {
+      "frame": 390,
+      "time": 13,
+      "fact": 4,
+      "value": "193",
+      "arcs": 5,
+      "end": false
+    },
+    {
+      "frame": 420,
+      "time": 14,
+      "fact": 4,
+      "value": "193",
+      "arcs": 5,
+      "end": false
+    },
+    {
+      "frame": 450,
+      "time": 15,
+      "fact": 4,
+      "value": "193",
+      "arcs": 5,
+      "end": true
+    },
+    {
+      "frame": 480,
+      "time": 16,
+      "fact": 4,
+      "value": "193",
+      "arcs": 5,
+      "end": true
+    }
+  ]
+}
