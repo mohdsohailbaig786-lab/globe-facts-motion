@@ -1,0 +1,69 @@
+name: Render globe film
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/render.yml']
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare licensed texture and renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg python3-pil
+          curl -fL --retry 3 https://naciscdn.org/naturalearth/50m/raster/NE1_50M_SR_W.zip -o earth.zip
+          unzip -q earth.zip -d earth-src
+          python3 - <<'PY'
+          from PIL import Image
+          import glob
+          Image.MAX_IMAGE_PIXELS=None
+          im=Image.open(glob.glob('earth-src/**/*.tif',recursive=True)[0]).convert('RGB')
+          im.resize((2048,1024),Image.Resampling.LANCZOS).save('earth.jpg',quality=94)
+          PY
+          curl -fL --retry 3 https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js -o three.module.js
+          cat > package.json <<'FILE'
+          {"private":true,"dependencies":{"playwright":"1.49.1"}}
+          FILE
+          cat > render.html <<'FILE'
+          <!doctype html><html lang="en"><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#080b10;color:#f3ead7;font-family:Arial,sans-serif}#scene{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 44%,#27322f66,transparent 49%)}canvas{position:absolute;top:280px;left:0}header{position:absolute;top:105px;left:86px;right:86px;display:flex;justify-content:space-between;font-size:21px;letter-spacing:5px;color:#c8a96c}.rule{position:absolute;top:170px;left:86px;width:908px;height:1px;background:#c8a96c66}.title{position:absolute;top:215px;width:100%;text-align:center}h1{font:76px Georgia,serif;letter-spacing:5px;font-weight:normal;margin:15px 0}.kicker{font-size:19px;color:#c8a96c;letter-spacing:8px}.sub{font-size:23px;letter-spacing:4px;color:#b6b6ae}#facts{position:absolute;top:1280px;width:100%;text-align:center}#num{font:132px Georgia,serif;color:#efcb85;text-shadow:0 0 40px #b68c4938}#label{font-size:34px;letter-spacing:5px;margin:18px 0}#note{font-size:22px;color:#9fa8a9;letter-spacing:2px;height:30px}#dots{margin:45px auto;display:flex;justify-content:center;gap:16px}#dots i{width:40px;height:3px;background:#5a5140}footer{position:absolute;left:86px;right:86px;bottom:100px;display:flex;justify-content:space-between;color:#aa9b80;font-size:17px;letter-spacing:3px}#end{position:absolute;inset:0;background:#080b10;display:flex;align-items:center;justify-content:center;text-align:center;opacity:0}#end h2{font:96px Georgia,serif;font-weight:normal;line-height:1.2;margin:36px 0}#end .line{height:1px;width:170px;background:#c8a96c;margin:48px auto}.endnote{font-size:25px;letter-spacing:5px;color:#a9b0ad}</style><div id="scene"></div><header><span>FIKR STUDIO</span><span>EARTH / 01</span></header><div class="rule"></div><div class="title"><div class="kicker">A GEOGRAPHY MOTION STUDY</div><h1>WORLD FACTS</h1><div class="sub">ONE PLANET. COUNTLESS CONNECTIONS.</div></div><div id="facts"><div id="num"></div><div id="label"></div><div id="note"></div><div id="dots"><i></i><i></i><i></i><i></i><i></i></div></div><footer><span>MADE WITH NATURAL EARTH</span><span>EXPLORE · CONNECT · DISCOVER</span></footer><div id="end"><div><div class="kicker">THE WORLD WE SHARE</div><h2>ONE EARTH.<br>ENDLESS WONDER.</h2><div class="line"></div><div class="endnote">WORLD FACTS / GEOGRAPHY</div><div style="margin-top:95px;color:#c8a96c;font-size:20px;letter-spacing:6px">FIKR STUDIO</div></div></div><script type="module">import * as T from './three.module.js';
+          // Texture: Natural Earth I, 1:50m, shaded relief and water. Public domain.
+          // https://www.naturalearthdata.com/about/terms-of-use/
+          // https://www.naturalearthdata.com/downloads/50m-raster-data/50m-natural-earth-1/
+          // Three.js r160: MIT. Deterministic frames; no wall-clock animation or audio.
+          const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(1080,1000);r.setPixelRatio(1);r.outputColorSpace=T.SRGBColorSpace;document.querySelector('#scene').append(r.domElement);const s=new T.Scene(),c=new T.PerspectiveCamera(39,1.08,.1,100);c.position.set(0,0,5.9);const g=new T.Group();s.add(g);const tex=await new T.TextureLoader().loadAsync('./earth.jpg');tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;g.add(new T.Mesh(new T.SphereGeometry(1.52,96,64),new T.MeshStandardMaterial({map:tex,color:0xd5c49d,roughness:.86,metalness:.12})));s.add(new T.AmbientLight(0xc7d7e4,1.5));const key=new T.DirectionalLight(0xffdfa0,2.7);key.position.set(-3,3,5);s.add(key);const rim=new T.DirectionalLight(0x7d9cae,2);rim.position.set(4,1,-2);s.add(rim);const halo=new T.Mesh(new T.SphereGeometry(1.56,64,48),new T.ShaderMaterial({transparent:true,side:T.BackSide,uniforms:{},vertexShader:'varying vec3 n;varying vec3 v;void main(){n=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',fragmentShader:'varying vec3 n;varying vec3 v;void main(){float a=pow(1.-abs(dot(n,v)),3.);gl_FragColor=vec4(.72,.55,.28,a*.38);}'}));g.add(halo);
+          function pos(lat,lon,radius=1.54){let a=lat*Math.PI/180,b=lon*Math.PI/180;return new T.Vector3(radius*Math.cos(a)*Math.cos(b),radius*Math.sin(a),-radius*Math.cos(a)*Math.sin(b))}const cities={London:[51.5,-.12],NewYork:[40.71,-74],Cairo:[30.04,31.24],Mumbai:[19.07,72.88],Tokyo:[35.68,139.69],Singapore:[1.35,103.82],Sydney:[-33.87,151.21],LosAngeles:[34.05,-118.24],Paris:[48.86,2.35],Dubai:[25.2,55.27]};for(const p of Object.values(cities)){let m=new T.Mesh(new T.SphereGeometry(.023,12,8),new T.MeshBasicMaterial({color:0xffd58a}));m.position.copy(pos(...p));g.add(m)}
+          const arcs=[];for(const [a,b] of [['London','NewYork'],['Cairo','Mumbai'],['Tokyo','Singapore'],['Sydney','LosAngeles'],['Paris','Dubai']]){let u=pos(...cities[a]).normalize(),v=pos(...cities[b]).normalize(),angle=u.angleTo(v),pts=[];for(let j=0;j<=100;j++){let q=j/100;let p=u.clone().multiplyScalar(Math.sin((1-q)*angle)).add(v.clone().multiplyScalar(Math.sin(q*angle))).divideScalar(Math.sin(angle)).multiplyScalar(1.55+.42*Math.sin(q*Math.PI));pts.push(p)}let curve=new T.CatmullRomCurve3(pts);let pair=[];for(const [rad,op]of [[.008,1],[.025,.13]]){const geo=new T.TubeGeometry(curve,100,rad,5,false);const m=new T.Mesh(geo,new T.MeshBasicMaterial({color:0xffcb70,transparent:true,opacity:op}));g.add(m);pair.push(m)}arcs.push(pair)}
+          const facts=[{n:8.2,final:'8.2 billion',label:'PEOPLE ON EARTH',note:'UN estimate 2024',suffix:' billion',decimal:1},{n:5,final:'5',label:'OCEANS',note:'ONE CONNECTED BLUE PLANET'},{n:7,final:'7',label:'CONTINENTS',note:'A WORLD OF CONTRASTS'},{n:8849,final:'8,849 m',label:'MOUNT EVEREST',note:'EARTH’S HIGHEST SUMMIT',suffix:' m'},{n:193,final:'193',label:'UN MEMBER STATES',note:'A GLOBAL COMMUNITY'}];const ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);window.renderFrame=i=>{const t=i/30;g.rotation.set(.13,-1.35+t*.15,.04);for(let j=0;j<arcs.length;j++){let f=ease((t-(1+j*1.6))/1.3);for(const m of arcs[j]){m.visible=f>0;m.geometry.setDrawRange(0,Math.floor(m.geometry.index.count*f/3)*3)}}let k=Math.min(4,Math.max(0,Math.floor((t-1)/2.65))),f=facts[k],local=(t-1-k*2.65),p=ease(local/.85);document.querySelector('#num').textContent=p>=1?f.final:((f.decimal?(f.n*p).toFixed(1):Math.round(f.n*p).toLocaleString('en-US'))+(f.suffix||''));document.querySelector('#label').textContent=f.label;document.querySelector('#note').textContent=f.note;document.querySelector('#facts').style.opacity=Math.min(ease(local/.35),1-ease((local-2.35)/.3));document.querySelectorAll('#dots i').forEach((d,j)=>d.style.background=j===k?'#e9c583':'#5a5140');document.querySelector('#end').style.opacity=ease((t-14.25)/.75);r.render(s,c);return {frame:i,time:t,fact:k,value:p>=1?f.final:'counting',arcs:arcs.filter(a=>a[0].visible).length,end:t>=15}};window.renderFrame(0);window.renderReady=true;</script></html>
+          FILE
+          cat > render.cjs <<'FILE'
+          const { chromium } = require('playwright');
+          const fs=require('fs');const {spawn,execFileSync}=require('child_process');const {once}=require('events');
+          (async()=>{fs.mkdirSync('out',{recursive:true});const browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});const page=await browser.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1,ignoreHTTPSErrors:true});page.on('pageerror',e=>console.error('PAGE ERROR',e));page.on('console',m=>{if(m.type()==='error')console.error(m.text())});await page.goto('http://127.0.0.1:8000/render.html',{waitUntil:'networkidle'});await page.waitForFunction(()=>window.renderReady===true,{timeout:180000});const ff=spawn('ffmpeg',['-y','-f','image2pipe','-vcodec','mjpeg','-framerate','30','-i','pipe:0','-an','-c:v','libx264','-preset','fast','-crf','22','-maxrate','8M','-bufsize','16M','-pix_fmt','yuv420p','-movflags','+faststart','out/globe-facts.mp4'],{stdio:['pipe','inherit','inherit']});const done=once(ff,'close');const states=[];for(let i=0;i<510;i++){const s=await page.evaluate(i=>window.renderFrame(i),i);const image=await page.screenshot({type:'jpeg',quality:93,animations:'allow'});if(!ff.stdin.write(image))await once(ff.stdin,'drain');if(i%30===0){console.log('frame',i,s);states.push(s)}if([60,240,420,509].includes(i))fs.writeFileSync('out/frame-'+i+'.jpg',image);}ff.stdin.end();const [code]=await done;if(code!==0)throw Error('ffmpeg failed');await browser.close();const meta=JSON.parse(execFileSync('ffprobe',['-v','error','-show_streams','-show_format','-of','json','out/globe-facts.mp4']));const v=meta.streams.find(s=>s.codec_type==='video');if(v.width!==1080||v.height!==1920||Math.abs(+meta.format.duration-17)>.1)throw Error('Invalid specs');if(+meta.format.size>30*1024*1024)throw Error('Too big');execFileSync('ffmpeg',['-y','-i','out/globe-facts.mp4','-vf','signalstats,metadata=print:file=out/luma.txt','-f','null','-']);const luma=fs.readFileSync('out/luma.txt','utf8');const values=[...luma.matchAll(/lavfi.signalstats.YAVG=([0-9.]+)/g)].map(m=>+m[1]);if(!values.length||Math.max(...values)<18)throw Error('Black video');fs.writeFileSync('out/specs.json',JSON.stringify({video:v,duration:meta.format.duration,bytes:meta.format.size,lumaMin:Math.min(...values),lumaMax:Math.max(...values),states},null,2));console.log('VERIFIED',meta.format);})().catch(e=>{console.error(e);process.exit(1)});
+          
+          FILE
+          npm install
+          npx playwright install --with-deps chromium
+      - name: Render 510 deterministic frames and verify video
+        run: |
+          python3 -m http.server 8000 > /tmp/server.log 2>&1 &
+          node render.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: globe-facts-1080x1920
+          path: out/
+      - name: Preserve film and reproducible source
+        run: |
+          mkdir -p video
+          cp out/* video/
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add render.html render.cjs package.json earth.jpg three.module.js video
+          git commit -m 'Save verified geography film and deterministic source'
+          git push
